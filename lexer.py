@@ -1,5 +1,17 @@
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from enum import Enum, auto
+from typing import Any
+
+
+"""
+Token types
+-----------
+  INTEGER   REAL   BOOL   NULL   NAME   STRING   HEX_STRING
+  ARRAY_OPEN  ARRAY_CLOSE  DICT_OPEN  DICT_CLOSE
+  STREAM_DATA   OBJ_START   OBJ_END   REF
+  KEYWORD (catch-all for: xref, trailer, startxref, …)
+"""
+
 
 class TT(Enum):
     INTEGER      = auto()
@@ -36,13 +48,7 @@ class LexError(Exception):
 
 
 class Lexer:
-    """
-    Cursor-based lexer over a bytes buffer.
-
-    The key insight vs. regex: when we encounter a stream keyword we already
-    know /Length from the dictionary we just parsed, so we read exactly that
-    many bytes and skip the endstream keyword.  Regex can't do that.
-    """
+    """Cursor-based lexer over a bytes buffer."""
 
     def __init__(self, data: bytes):
         self.data   = data
